@@ -22,7 +22,8 @@
 
 <button class="btn" id="cartbtn">🛒 Pedido (<span id="cc">0</span>)</button>
 <aside id="drawer"><div class="row"><h3>Tu pedido</h3><button class="btn sm sec" id="close">Cerrar</button></div>
-<div id="items"></div><div class="row"><b>Total</b><span class="price" id="tot">Bs 0</span></div>
+<div id="items"></div>
+<button class="btn sec sm" id="more" hidden>+ Seguir agregando</button><div class="row"><b>Total</b><span class="price" id="tot">Bs 0</span></div>
 <input id="cname" placeholder="Tu nombre"><textarea id="cnote" rows="2" placeholder="Dirección o notas (opcional)"></textarea>
 <small>Al enviar se abrirá WhatsApp con tu pedido ya armado. Confírmalo allí y te responderemos.</small>
 <button class="btn" id="send">Enviar pedido por WhatsApp</button></aside>
@@ -39,11 +40,12 @@ const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const cart={}; // key -> {name,price,qty}
 const wa=t=>window.open('https://wa.me/'+CFG.WHATSAPP+'?text='+encodeURIComponent(t),'_blank');
 
-function card(key,name,desc,price,img,extra=''){
+function card(key,name,desc,price,img,extra='',d=null){
+  const old=d?d.old:null;
   return `<article class="card ${extra}"><img loading="lazy" src="${esc(img||'logo_cheesehouse.jpg')}" alt="${esc(name)}"><div>
-  ${extra==='promo'?'<span class="tag">PROMO</span>':''}<h3>${esc(name)}</h3><small>${esc(desc)}</small>
-  <div class="row"><span class="price">${price==null?'':fmt(price)+' <span>Bs</span>'}</span>
-  ${price==null?'':`<button class="btn sm" data-k="${esc(key)}" data-n="${esc(name)}" data-p="${price}">Agregar</button>`}</div></div></article>`;
+  <span class="tags">${extra.includes('promo')?'<span class="tag">PROMO</span>':''}${d?`<span class="tag">🔥 -${fmt(d.pct)}%</span>`:''}</span><h3>${esc(name)}</h3><small>${esc(desc)}</small>
+  <div class="row"><span class="price">${price==null?'':fmt(price)+' <span>Bs</span>'}${old?` <s class="old">${fmt(old)}</s>`:''}</span>
+  ${price==null?(extra==='promo'?`<button class="btn sm" data-q="${esc(name)}">Consultar</button>`:''):`<button class="btn sm" data-k="${esc(key)}" data-n="${esc(name)}" data-p="${price}" data-o="${old||''}" data-pm="${d?esc(d.title):''}">Agregar</button>`}</div></div></article>`;
 }
 async function load(){
   const today=new Date().toISOString().slice(0,10);
@@ -55,27 +57,32 @@ async function load(){
   const cats=(c.data&&c.data.length)?c.data:[{slug:'pizza',name:'Pizzas',subtitle:''},{slug:'bebida',name:'Bebidas',subtitle:'',contain_img:true}];
   const prods=p.data, promos=(pr.data||[]).filter(x=>!x.ends_at||x.ends_at>=today);
   const sec=(t,sub,html,id)=>html?`<section${id?` id="${id}"`:''}><h2>${esc(t)}</h2><p class="sub">${esc(sub)}</p><div class="grid">${html}</div></section>`:'';
+  const deals=promos.filter(p=>+p.discount_pct>0);
+  const deal=(x,base,half)=>{let b=null;for(const p of deals){const ok=(!half||p.include_halves!==false)&&(p.scope==='all'||(p.scope==='category'&&p.scope_category===x.category)||(p.scope==='products'&&(p.scope_products||[]).includes(x.id)));if(ok&&(!b||+p.discount_pct>+b.discount_pct))b=p}
+    return b?{pct:+b.discount_pct,title:b.title,old:base,now:Math.round(base*(100-b.discount_pct))/100}:null};
   let out='',first=true;const chips=[];
   for(const c of cats){
     const items=prods.filter(x=>x.category===c.slug),pz=c.slug==='pizza'?'Pizza ':'';
-    const html=items.map(x=>card('p'+x.id,pz+x.name,x.ingredients,x.price,x.image_url,c.contain_img?'drink':'')).join('');
+    const html=items.map(x=>{const d=deal(x,x.price);return card('p'+x.id,pz+x.name,x.ingredients,d?d.now:x.price,x.image_url,c.contain_img?'drink':'',d)}).join('');
     if(html){chips.push(`<a href="#c-${esc(c.slug)}">${esc(c.name)}</a>`);out+=sec(c.name,c.subtitle||'',html,'c-'+c.slug);first=false}
-    const half=items.filter(x=>x.allow_half).map(x=>card('h'+x.id,'Mitad '+pz+x.name,x.ingredients,x.half_price!=null?x.half_price:x.price/2,x.image_url)).join('');
+    const half=items.filter(x=>x.allow_half).map(x=>{const b=x.half_price!=null?x.half_price:x.price/2,d=deal(x,b,true);return card('h'+x.id,'Mitad '+pz+x.name,x.ingredients,d?d.now:b,x.image_url,'',d)}).join('');
     out+=sec(pz?'Mitades de Pizzas':'Mitades de '+c.name,'Elige la mitad de tu favorita',half,'');
   }
   $('cats').innerHTML=out;$('chips').innerHTML=chips.join('');
   $('promos').hidden=!promos.length;
-  $('g-promos').innerHTML=promos.map(x=>card('o'+x.id,x.title,x.description+(x.ends_at?` · Hasta el ${x.ends_at}`:''),x.price,x.image_url,'promo')).join('');
+  $('g-promos').innerHTML=promos.map(x=>+x.discount_pct>0?card('o'+x.id,x.title,(x.description?x.description+' · ':'')+fmt(x.discount_pct)+'% de descuento ya aplicado en los precios del menú'+(x.include_halves===false?' (no incluye mitades)':'')+(x.ends_at?` · Hasta el ${x.ends_at}`:''),null,x.image_url,'promo info'):card('o'+x.id,x.title,x.description+(x.ends_at?` · Hasta el ${x.ends_at}`:''),x.price,x.image_url,'promo')).join('');
 }
 function render(){
   const ks=Object.keys(cart);let t=0,c=0;
   $('items').innerHTML=ks.length?ks.map(k=>{const i=cart[k];t+=i.price*i.qty;c+=i.qty;
-    return `<div class="row"><span>${esc(i.name)}<br><small>Bs ${fmt(i.price*i.qty)}</small></span><span class="q"><button data-d="-1" data-k="${esc(k)}">−</button> ${i.qty} <button data-d="1" data-k="${esc(k)}">+</button></span></div>`}).join(''):'<p>Aún no agregaste nada.</p>';
-  $('tot').textContent='Bs '+fmt(t);$('cc').textContent=c;
+    return `<div class="row"><span>${esc(i.name)}<br><small>Bs ${fmt(i.price*i.qty)}${i.promo?` · 🔥 ${esc(i.promo)} (antes Bs ${fmt(i.old*i.qty)})`:''}</small></span><span class="q"><button data-d="-1" data-k="${esc(k)}">−</button> ${i.qty} <button data-d="1" data-k="${esc(k)}">+</button></span></div>`}).join(''):'<p><b>Tu pedido está vacío 🍕</b></p><p>Elige tus pizzas, bebidas o promociones desde el menú y vuelve aquí para enviar tu pedido.</p><button class="btn" id="gomenu">Ver menú</button>';
+  $('tot').textContent='Bs '+fmt(t);$('cc').textContent=c;$('more').hidden=!ks.length;$('send').disabled=!ks.length;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.n){const k=b.dataset.k;cart[k]=cart[k]||{name:b.dataset.n,price:+b.dataset.p,qty:0};cart[k].qty++;render();
+  if(b.id==='gomenu'||b.id==='more'){$('drawer').classList.remove('open');$('cats').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.q){wa('Hola Cheese House 👋, quiero consultar por la promo: '+b.dataset.q);return}
+  if(b.dataset.n){const k=b.dataset.k;cart[k]=cart[k]||{name:b.dataset.n,price:+b.dataset.p,qty:0,old:+b.dataset.o||0,promo:b.dataset.pm||''};cart[k].qty++;render();
     $('msg').textContent='✔ Agregado: '+b.dataset.n;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',1200)}
   else if(b.dataset.d){const i=cart[b.dataset.k];i.qty+=+b.dataset.d;if(i.qty<1)delete cart[b.dataset.k];render()}
 });
@@ -85,8 +92,8 @@ $('send').onclick=()=>{
   const ks=Object.keys(cart);if(!ks.length)return alert('Agrega algo a tu pedido primero');
   if(!ordersOpen)return alert('Por el momento no estamos recibiendo pedidos. Intenta más tarde.');
   if(!isOpen()&&!confirm('Ahora estamos cerrados (atendemos de '+INFO.OPEN_LABEL+' a '+INFO.CLOSE_LABEL+'). ¿Enviar igual tu pedido?'))return;
-  let t=0,l=ks.map(k=>{const i=cart[k];t+=i.price*i.qty;return `• ${i.qty}x ${i.name} — Bs ${fmt(i.price*i.qty)}`});
-  wa(`Hola Cheese House 👋, quiero pedir:\n${l.join('\n')}\n\nTotal: Bs ${fmt(t)}\nNombre: ${$('cname').value||'-'}\nNotas: ${$('cnote').value||'-'}`)};
+  let t=0,s=0,l=ks.map(k=>{const i=cart[k];t+=i.price*i.qty;if(i.promo)s+=(i.old-i.price)*i.qty;return `• ${i.qty}x ${i.name} — Bs ${fmt(i.price*i.qty)}`+(i.promo?` 🔥 PROMO ${i.promo} (precio normal Bs ${fmt(i.old*i.qty)})`:'')});
+  wa(`Hola Cheese House 👋, quiero pedir:\n${l.join('\n')}\n\n${s>0?`🔥 Incluye promoción. Ahorro: Bs ${fmt(s)}\n`:''}Total: Bs ${fmt(t)}\nNombre: ${$('cname').value||'-'}\nNotas: ${$('cnote').value||'-'}`)};
 $('cs').onclick=()=>wa(`Hola, soy ${$('cn').value||'un cliente'}. ${$('cm').value}`);
 let ordersOpen=true;
 function isOpen(){
