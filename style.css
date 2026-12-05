@@ -54,3 +54,6 @@ details.box>summary{cursor:pointer;font:800 1.1rem 'Bricolage Grotesque'}
 details.box[open]>summary{margin-bottom:12px}
 .chead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px}
 .nn{font-weight:700;margin-bottom:4px}
+
+.pill{display:inline-block;background:#0008;border:1px solid #fff6;color:#fff;padding:7px 18px;border-radius:99px;font-weight:600;margin-bottom:16px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
