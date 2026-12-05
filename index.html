@@ -13,9 +13,7 @@
 <h1>Pizzería<br>artesanal</h1><p>Pizzas artesanales horneadas con pasión. Sabores únicos que enamoran.</p><a class="btn" href="#menu">Ver Menú</a></div></div>
 
 <section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Por tiempo limitado</p><div class="grid" id="g-promos"></div></section>
-<section id="menu"><h2>Nuestro Menú</h2><p class="sub">Elige tus favoritas y haz tu pedido directo por WhatsApp</p><div class="grid" id="g-pizza"></div></section>
-<section><h2>Mitades de Pizzas</h2><p class="sub">¿No quieres una pizza entera? Elige la mitad de tu favorita</p><div class="grid" id="g-half"></div></section>
-<section><h2>Bebidas</h2><p class="sub">Acompaña tu pizza con la bebida perfecta</p><div class="grid" id="g-bebida"></div></section>
+<div id="cats"></div>
 <section id="contacto"><h2>Contáctanos</h2><p class="sub">Envíanos un mensaje</p>
 <div class="box f" style="max-width:480px"><input id="cn" placeholder="Nombre"><textarea id="cm" rows="3" placeholder="Mensaje"></textarea>
 <button class="btn" id="cs">Enviar por WhatsApp</button><p>📞 +591 71632050</p></div></section>
@@ -46,14 +44,23 @@ function card(key,name,desc,price,img,extra=''){
 }
 async function load(){
   const today=new Date().toISOString().slice(0,10);
-  const [p,pr]=await Promise.all([
+  const [c,p,pr]=await Promise.all([
+    db.from('categories').select('*').order('sort'),
     db.from('products').select('*').eq('active',true).order('sort').order('id'),
     db.from('promotions').select('*').eq('active',true).order('created_at',{ascending:false})]);
-  if(p.error){$('g-pizza').innerHTML='<p>No pudimos cargar el menú. Escríbenos por WhatsApp.</p>';return}
+  if(p.error){$('cats').innerHTML='<section><p>No pudimos cargar el menú. Escríbenos por WhatsApp.</p></section>';return}
+  const cats=(c.data&&c.data.length)?c.data:[{slug:'pizza',name:'Pizzas',subtitle:''},{slug:'bebida',name:'Bebidas',subtitle:'',contain_img:true}];
   const prods=p.data, promos=(pr.data||[]).filter(x=>!x.ends_at||x.ends_at>=today);
-  $('g-pizza').innerHTML=prods.filter(x=>x.category==='pizza').map(x=>card('p'+x.id,'Pizza '+x.name,x.ingredients,x.price,x.image_url)).join('');
-  $('g-half').innerHTML=prods.filter(x=>x.category==='pizza'&&x.allow_half).map(x=>card('h'+x.id,'Mitad Pizza '+x.name,x.ingredients,x.half_price!=null?x.half_price:x.price/2,x.image_url)).join('');
-  $('g-bebida').innerHTML=prods.filter(x=>x.category==='bebida').map(x=>card('b'+x.id,x.name,'',x.price,x.image_url,'drink')).join('');
+  const sec=(t,sub,html,id)=>html?`<section${id?` id="${id}"`:''}><h2>${esc(t)}</h2><p class="sub">${esc(sub)}</p><div class="grid">${html}</div></section>`:'';
+  let out='',first=true;
+  for(const c of cats){
+    const items=prods.filter(x=>x.category===c.slug),pz=c.slug==='pizza'?'Pizza ':'';
+    const html=items.map(x=>card('p'+x.id,pz+x.name,x.ingredients,x.price,x.image_url,c.contain_img?'drink':'')).join('');
+    if(html){out+=sec(c.name,c.subtitle||'',html,first?'menu':'');first=false}
+    const half=items.filter(x=>x.allow_half).map(x=>card('h'+x.id,'Mitad '+pz+x.name,x.ingredients,x.half_price!=null?x.half_price:x.price/2,x.image_url)).join('');
+    out+=sec(pz?'Mitades de Pizzas':'Mitades de '+c.name,'Elige la mitad de tu favorita',half,'');
+  }
+  $('cats').innerHTML=out;
   $('promos').hidden=!promos.length;
   $('g-promos').innerHTML=promos.map(x=>card('o'+x.id,x.title,x.description+(x.ends_at?` · Hasta el ${x.ends_at}`:''),x.price,x.image_url,'promo')).join('');
 }
