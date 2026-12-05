@@ -14,6 +14,7 @@
 <button class="btn" id="go">Entrar</button></div>
 
 <div id="app" hidden>
+<div class="box row"><b id="ostate">…</b><button class="btn sm" id="otoggle">Cambiar</button></div>
 <div class="tabs"><button class="on" data-tab="t-prod">🍕 Productos</button><button data-tab="t-promo">🔥 Promociones</button></div>
 
 <div id="t-prod">
@@ -50,7 +51,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const say=t=>{$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',2800)};
-let cats=[],prods=[];
+let cats=[],prods=[],ordersOpen=true;
+const paintO=()=>{$('ostate').textContent=ordersOpen?'🟢 Recibiendo pedidos':'⛔ Pedidos pausados';$('otoggle').textContent=ordersOpen?'Pausar pedidos':'Reanudar pedidos'};
 async function upload(file){
   const name=Date.now()+'-'+file.name.replace(/[^\w.-]/g,'_');
   const {error}=await db.storage.from('images').upload(name,file);
@@ -74,6 +76,7 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');i
   ['t-prod','t-promo'].forEach(i=>$(i).hidden=i!==b.dataset.tab)};
 
 async function loadAll(){
+  const st=await db.from('settings').select('value').eq('key','orders_open').maybeSingle();ordersOpen=!st.data||st.data.value!=='false';paintO();
   const c=await db.from('categories').select('*').order('sort');
   if(c.error){$('lm').innerHTML='<div class="box">Falta ejecutar <b>agregar_categorias.sql</b> en Supabase.</div>';return}
   cats=c.data;
@@ -103,6 +106,10 @@ async function loadPromos(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.type==='button'&&b.id==='eye')return;
   try{
+    if(b.id==='otoggle'){
+      const v=!ordersOpen,{error}=await db.from('settings').upsert({key:'orders_open',value:String(v)});
+      if(error)throw new Error('Falta ejecutar agregar_estado.sql en Supabase');
+      ordersOpen=v;paintO();say(v?'✔ Pedidos reanudados':'Pedidos pausados')}
     if(b.id==='addp'){
       if(!$('pt').value||!$('pi').files[0])return say('Falta título o imagen');
       b.disabled=true;const url=await upload($('pi').files[0]);
