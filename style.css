@@ -1,6 +1,7 @@
 :root{--bg:#fff8e7;--ink:#2a1a12;--red:#c8321f;--yel:#f5b82e;--card:#fff;--mut:#7a6558}
 @media(prefers-color-scheme:dark){:root{--bg:#1f1510;--ink:#fff3dc;--card:#2d201a;--mut:#c2ac98}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
 a{color:inherit}
@@ -45,3 +46,11 @@ footer{text-align:center;padding:30px;color:var(--mut)}
 @media(max-width:640px){.prow{grid-template-columns:56px 1fr!important}.prow>:nth-child(n+3){grid-column:1/-1}.prow .nf{width:100%!important;margin-bottom:6px}.prow .btn{width:100%;padding:12px}}
 footer a{color:var(--mut);font-size:.85rem}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;display:none;z-index:20}
+
+.tabs{display:flex;gap:8px;margin:0 0 18px}
+.tabs button{flex:1;border:0;border-radius:99px;padding:12px;font:700 1rem inherit;font-family:inherit;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px #0002}
+.tabs button.on{background:var(--red);color:#fff}
+details.box>summary{cursor:pointer;font:800 1.1rem 'Bricolage Grotesque'}
+details.box[open]>summary{margin-bottom:12px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px}
+.nn{font-weight:700;margin-bottom:4px}
