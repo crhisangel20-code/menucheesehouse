@@ -79,3 +79,8 @@ header{background:#000;color:#fff}
 .links{align-items:center}
 .soc{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--btn);color:var(--btntxt);transition:.2s}
 .soc:hover{transform:scale(1.12)}
+
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.old{color:var(--mut);font:500 .9rem 'DM Sans',sans-serif;text-decoration:line-through}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
