@@ -84,3 +84,8 @@ header{background:#000;color:#fff}
 
 .old{color:var(--mut);font:500 .9rem 'DM Sans',sans-serif;text-decoration:line-through}
 .tags{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
+
+.herologo{border:0;box-shadow:none;width:min(260px,64vw);margin-bottom:18px}
+.hero h1{font-size:clamp(2.2rem,9vw,4.4rem);text-align:center}
+.hero p{max-width:46ch;margin-left:auto;margin-right:auto}
+.hero .tagline{font:800 1.3rem 'Bricolage Grotesque',sans-serif;letter-spacing:.02em;margin:12px auto 6px}
