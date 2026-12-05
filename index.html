@@ -9,12 +9,14 @@
 </head><body>
 <header><img src="logo_cheesehouse.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#menu">Menú</a><a href="#contacto">Contacto</a></header>
 <div class="hero" style="--hero:url(hero-banner.jpg)"><div>
-<img class="herologo" src="logo_cheesehouse.jpg" alt="Cheese House">
+<img class="herologo" src="logo_cheesehouse.jpg" alt="Cheese House"><br>
+<div class="pill" id="status">…</div>
 <h1>Pizzería<br>artesanal</h1><p>Pizzas artesanales horneadas con pasión. Sabores únicos que enamoran.</p><a class="btn" href="#menu">Ver Menú</a></div></div>
 
 <section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Por tiempo limitado</p><div class="grid" id="g-promos"></div></section>
 <div id="cats"></div>
-<section id="contacto"><h2>Contáctanos</h2><p class="sub">Envíanos un mensaje</p>
+<section id="contacto"><h2>Contáctanos</h2><p class="sub">Horarios, redes y ubicación</p>
+<div class="box" id="info" style="max-width:480px;margin-bottom:18px"></div>
 <div class="box f" style="max-width:480px"><input id="cn" placeholder="Nombre"><textarea id="cm" rows="3" placeholder="Mensaje"></textarea>
 <button class="btn" id="cs">Enviar por WhatsApp</button><p>📞 +591 71632050</p></div></section>
 <footer>© 2026 Cheese House. Todos los derechos reservados. · <a href="admin.html">Administrador</a></footer>
@@ -28,6 +30,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="info.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,8 +83,22 @@ $('cartbtn').onclick=()=>$('drawer').classList.add('open');
 $('close').onclick=()=>$('drawer').classList.remove('open');
 $('send').onclick=()=>{
   const ks=Object.keys(cart);if(!ks.length)return alert('Agrega algo a tu pedido primero');
+  if(!ordersOpen)return alert('Por el momento no estamos recibiendo pedidos. Intenta más tarde.');
+  if(!isOpen()&&!confirm('Ahora estamos cerrados (atendemos de '+INFO.OPEN_LABEL+' a '+INFO.CLOSE_LABEL+'). ¿Enviar igual tu pedido?'))return;
   let t=0,l=ks.map(k=>{const i=cart[k];t+=i.price*i.qty;return `• ${i.qty}x ${i.name} — Bs ${fmt(i.price*i.qty)}`});
   wa(`Hola Cheese House 👋, quiero pedir:\n${l.join('\n')}\n\nTotal: Bs ${fmt(t)}\nNombre: ${$('cname').value||'-'}\nNotas: ${$('cnote').value||'-'}`)};
 $('cs').onclick=()=>wa(`Hola, soy ${$('cn').value||'un cliente'}. ${$('cm').value}`);
-render();load();
+let ordersOpen=true;
+function isOpen(){
+  const f=new Intl.DateTimeFormat('en-GB',{timeZone:INFO.TZ,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+  const n=(+f.find(p=>p.type==='hour').value%24)*60+ +f.find(p=>p.type==='minute').value;
+  const t=x=>{const [a,b]=x.split(':').map(Number);return a*60+b};
+  return n>=t(INFO.OPEN)&&n<t(INFO.CLOSE);
+}
+async function paint(){
+  try{const r=await db.from('settings').select('value').eq('key','orders_open').maybeSingle();ordersOpen=!r.data||r.data.value!=='false'}catch(e){}
+  $('status').textContent=!ordersOpen?'⛔ Sin pedidos por el momento':isOpen()?'🟢 Abierto ahora · hasta las '+INFO.CLOSE_LABEL:'🔴 Cerrado ahora · abrimos a las '+INFO.OPEN_LABEL;
+}
+$('info').innerHTML='<b>📍 Dirección</b><br>'+esc(INFO.ADDRESS)+'<br><br><b>🕐 Horario</b><br>'+esc(INFO.HOURS_TEXT)+'<div class="links">'+Object.entries(INFO.LINKS).map(([n,u])=>`<a class="btn sm sec" target="_blank" rel="noopener" href="${esc(u)}">${esc(n)}</a>`).join('')+'</div>';
+paint();render();load();
 </script></body></html>
