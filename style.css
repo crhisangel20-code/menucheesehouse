@@ -58,45 +58,8 @@ details.box[open]>summary{margin-bottom:12px}
 .pill{display:inline-block;background:#0008;border:1px solid #fff6;color:#fff;padding:7px 18px;border-radius:99px;font-weight:600;margin-bottom:16px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
-/* ===== v2 diseño ===== */
-:root{--bg:#fbf1dd;--ink:#2b1b12;--red:#d4361e;--grn:#1d4d35;--yel:#f6b72c;--card:#fffaf0;--mut:#7d6a5c;--disp:'Fraunces',Georgia,serif}
-body.v2 h1,body.v2 h2,body.v2 h3,body.v2 .price{font-family:var(--disp)}
-body.v2 header{background:var(--bg);color:var(--ink);border-bottom:2px solid var(--ink)}
-body.v2 header img{height:56px;width:56px;border-radius:50%}
-body.v2 header b{letter-spacing:.08em}
-.hero2{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;max-width:1200px;margin:auto;padding:48px 5% 60px}
-.hero2 h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:.98;letter-spacing:-.02em;margin-bottom:16px}
-.hero2 h1 em{color:var(--red)}
-.hero2 p{font-size:1.15rem;color:var(--mut);max-width:34ch;margin:0 0 24px}
-.hero2 .pill{background:var(--grn);border:0}
-.h-img{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:auto}
-.h-img>img{position:absolute;inset:9%;width:82%;height:82%;object-fit:cover;border-radius:50%;border:6px solid var(--ink);box-shadow:12px 12px 0 var(--red)}
-.badge{position:absolute;inset:0;width:100%;animation:spin 22s linear infinite}
-.badge text{font:700 8.4px 'DM Sans',sans-serif;letter-spacing:2px;fill:var(--ink)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.marq{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;border-block:2px solid var(--ink);padding:12px 0}
-.marq div{display:inline-block;font:800 1.1rem var(--disp);animation:mq 30s linear infinite}
-@keyframes mq{to{transform:translateX(-50%)}}
-.vals{background:linear-gradient(#1d4d35ee,#1d4d35ee),url(hero-banner.jpg) center/cover;color:#fff;padding:56px 5%}
-.vals .in{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;text-align:center}
-.vals b{display:block;font:800 1.6rem var(--disp);margin:8px 0 4px}
-.vals .e{font-size:2.4rem}
-#chips{position:sticky;top:78px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 5%;background:var(--bg);border-bottom:1px solid #0002}
+
+#chips{position:sticky;top:84px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 5%;background:var(--bg);border-bottom:1px solid #8884}
 #chips a{white-space:nowrap;text-decoration:none;font-weight:700;border:2px solid var(--ink);border-radius:99px;padding:6px 16px}
 #chips a:hover{background:var(--ink);color:var(--bg)}
-body.v2 section>h2{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em}
-body.v2 .card{border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);transition:.2s;background:var(--card)}
-body.v2 .card:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--red)}
-body.v2 .card img{aspect-ratio:1;border-bottom:2px solid var(--ink)}
-body.v2 .card.drink img{aspect-ratio:4/3}
-body.v2 .price{color:var(--red);font-size:1.6rem}
-body.v2 .btn{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-body.v2 .btn:active{transform:translate(2px,2px);box-shadow:none}
-#contacto{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-#contacto>h2,#contacto>.sub{grid-column:1/-1}
-#contacto #info{background:var(--grn);color:#fff;max-width:none!important;margin:0!important;font-size:1.05rem;line-height:1.5}
-#contacto .f{max-width:none!important}
-footer{background:var(--ink);color:var(--bg);margin-top:40px;padding:40px 5%}
-footer .wm{font:800 clamp(2.6rem,12vw,8rem) var(--disp);color:var(--red);line-height:1;letter-spacing:-.03em}
-footer a{color:var(--yel)}
-@media(max-width:800px){.hero2,#contacto{grid-template-columns:1fr}}
+#contacto{display:block}
