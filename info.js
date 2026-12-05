@@ -10,6 +10,6 @@ window.INFO = {
     "Facebook": "https://www.facebook.com/cheesehousebo/?locale=es_LA",
     "TikTok": "https://www.tiktok.com/@cheesehousebo",
     "PedidosYa": "https://www.pedidosya.com.bo/restaurantes/santa-cruz-de-la-sierra/pizzas-cheese-house-3008ddb4-a3bc-4c2a-933e-e276c6cc6d0e-menu",
-    "📍 Ver ubicación": "https://share.google/0Vz1nhclwlSeI0q2M"
+    "📍 Ver ubicación": "https://maps.app.goo.gl/yJDdJvMeQXB1Hn4e6"
   }
 };
