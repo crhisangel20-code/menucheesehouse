@@ -3,12 +3,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cheese House - Pizzería Artesanal</title>
 <meta name="description" content="Cheese House - Pizzas artesanales horneadas con pasión. Pide tu pizza favorita por WhatsApp.">
-<link rel="icon" href="assets/logo_cheesehouse-mFoPo5GN.jpg">
+<link rel="icon" href="assets/logo_cheesehouse.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><img src="assets/logo_cheesehouse-mFoPo5GN.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#menu">Menú</a><a href="#contacto">Contacto</a></header>
-<div class="hero" style="--hero:url(assets/hero-banner-6FJYHPyU.jpg)"><div>
+<header><img src="assets/logo_cheesehouse.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#menu">Menú</a><a href="#contacto">Contacto</a></header>
+<div class="hero" style="--hero:url(assets/hero-banner.jpg)"><div>
 <h1>CHEESE<br>HOUSE</h1><p>Pizzas artesanales horneadas con pasión. Sabores únicos que enamoran.</p><a class="btn" href="#menu">Ver Menú</a></div></div>
 
 <section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Por tiempo limitado</p><div class="grid" id="g-promos"></div></section>
@@ -38,7 +38,7 @@ const cart={}; // key -> {name,price,qty}
 const wa=t=>window.open('https://wa.me/'+CFG.WHATSAPP+'?text='+encodeURIComponent(t),'_blank');
 
 function card(key,name,desc,price,img,extra=''){
-  return `<article class="card ${extra}"><img loading="lazy" src="${esc(img||'assets/logo_cheesehouse-mFoPo5GN.jpg')}" alt="${esc(name)}"><div>
+  return `<article class="card ${extra}"><img loading="lazy" src="${esc(img||'assets/logo_cheesehouse.jpg')}" alt="${esc(name)}"><div>
   ${extra==='promo'?'<span class="tag">PROMO</span>':''}<h3>${esc(name)}</h3><small>${esc(desc)}</small>
   <div class="row"><span class="price">${price==null?'':fmt(price)+' <span>Bs</span>'}</span>
   ${price==null?'':`<button class="btn sm" data-k="${esc(key)}" data-n="${esc(name)}" data-p="${price}">Agregar</button>`}</div></div></article>`;
