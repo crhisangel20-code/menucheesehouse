@@ -4,22 +4,26 @@
 <title>Cheese House - Pizzería Artesanal</title>
 <meta name="description" content="Cheese House - Pizzas artesanales horneadas con pasión. Pide tu pizza favorita por WhatsApp.">
 <link rel="icon" href="logo_cheesehouse.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,800&family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head><body>
-<header><img src="logo_cheesehouse.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#menu">Menú</a><a href="#contacto">Contacto</a></header>
-<div class="hero" style="--hero:url(hero-banner.jpg)"><div>
-<img class="herologo" src="logo_cheesehouse.jpg" alt="Cheese House"><br>
+</head><body class="v2">
+<header><img src="logo_cheesehouse.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#cats">Menú</a><a href="#contacto">Contacto</a></header>
+<div class="hero2"><div>
 <div class="pill" id="status">…</div>
-<h1>Pizzería<br>artesanal</h1><p>Pizzas artesanales horneadas con pasión. Sabores únicos que enamoran.</p><a class="btn" href="#menu">Ver Menú</a></div></div>
-
+<h1>Pizza <em>artesanal</em> con mucho queso.</h1>
+<p>Horneadas con pasión. Sabores únicos que enamoran.</p>
+<a class="btn" href="#cats">Ver menú</a> <a class="btn sec" href="#contacto">Cómo llegar</a></div>
+<div class="h-img"><img src="cheesehouse.jpg" alt="Pizza Cheese House"><svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="cp" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#cp">ARTESANAL · CHEESE HOUSE · HECHA CON PASIÓN · </textPath></text></svg></div></div>
+<div class="marq"><div>🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; 🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; 🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; 🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; 🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; 🧀 MUCHO QUESO &nbsp;·&nbsp; 🍕 ARTESANAL &nbsp;·&nbsp; 🔥 HORNEADAS CON PASIÓN &nbsp;·&nbsp; ❤️ SABORES ÚNICOS &nbsp;·&nbsp; </div></div>
+<div class="vals"><div class="in"><div><span class="e">🍕</span><b>Artesanal</b>Pizzas elaboradas con dedicación</div><div><span class="e">🧀</span><b>Mucho queso</b>Mozzarella, cheddar y provolone en nuestras recetas</div><div><span class="e">🔥</span><b>Sabores únicos</b>De la Ahumada a la Strogonoff</div></div></div>
+<nav id="chips"></nav>
 <section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Por tiempo limitado</p><div class="grid" id="g-promos"></div></section>
 <div id="cats"></div>
 <section id="contacto"><h2>Contáctanos</h2><p class="sub">Horarios, redes y ubicación</p>
 <div class="box" id="info" style="max-width:480px;margin-bottom:18px"></div>
 <div class="box f" style="max-width:480px"><input id="cn" placeholder="Nombre"><textarea id="cm" rows="3" placeholder="Mensaje"></textarea>
 <button class="btn" id="cs">Enviar por WhatsApp</button><p>📞 +591 71632050</p></div></section>
-<footer>© 2026 Cheese House. Todos los derechos reservados. · <a href="admin.html">Administrador</a></footer>
+<footer><div class="wm">CHEESE HOUSE</div><p>© 2026 Cheese House · Santa Cruz de la Sierra · <a href="admin.html">Administrador</a></p></footer>
 
 <button class="btn" id="cartbtn">🛒 Pedido (<span id="cc">0</span>)</button>
 <aside id="drawer"><div class="row"><h3>Tu pedido</h3><button class="btn sm sec" id="close">Cerrar</button></div>
@@ -55,15 +59,15 @@ async function load(){
   const cats=(c.data&&c.data.length)?c.data:[{slug:'pizza',name:'Pizzas',subtitle:''},{slug:'bebida',name:'Bebidas',subtitle:'',contain_img:true}];
   const prods=p.data, promos=(pr.data||[]).filter(x=>!x.ends_at||x.ends_at>=today);
   const sec=(t,sub,html,id)=>html?`<section${id?` id="${id}"`:''}><h2>${esc(t)}</h2><p class="sub">${esc(sub)}</p><div class="grid">${html}</div></section>`:'';
-  let out='',first=true;
+  let out='',first=true;const chips=[];
   for(const c of cats){
     const items=prods.filter(x=>x.category===c.slug),pz=c.slug==='pizza'?'Pizza ':'';
     const html=items.map(x=>card('p'+x.id,pz+x.name,x.ingredients,x.price,x.image_url,c.contain_img?'drink':'')).join('');
-    if(html){out+=sec(c.name,c.subtitle||'',html,first?'menu':'');first=false}
+    if(html){chips.push(`<a href="#c-${esc(c.slug)}">${esc(c.name)}</a>`);out+=sec(c.name,c.subtitle||'',html,'c-'+c.slug);first=false}
     const half=items.filter(x=>x.allow_half).map(x=>card('h'+x.id,'Mitad '+pz+x.name,x.ingredients,x.half_price!=null?x.half_price:x.price/2,x.image_url)).join('');
     out+=sec(pz?'Mitades de Pizzas':'Mitades de '+c.name,'Elige la mitad de tu favorita',half,'');
   }
-  $('cats').innerHTML=out;
+  $('cats').innerHTML=out;$('chips').innerHTML=chips.join('');
   $('promos').hidden=!promos.length;
   $('g-promos').innerHTML=promos.map(x=>card('o'+x.id,x.title,x.description+(x.ends_at?` · Hasta el ${x.ends_at}`:''),x.price,x.image_url,'promo')).join('');
 }
