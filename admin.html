@@ -14,10 +14,15 @@
 <button class="btn" id="go">Entrar</button></div>
 
 <div id="app" hidden>
-<div class="box row"><b id="ostate">…</b><button class="btn sm" id="otoggle">Cambiar</button></div>
 <div class="tabs"><button class="on" data-tab="t-prod">🍕 Productos</button><button data-tab="t-promo">🔥 Promociones</button></div>
 
 <div id="t-prod">
+<div class="box f"><h2>🔍 Buscar un producto</h2>
+<p class="help">Para cambiar un precio: <b>1)</b> escriba el nombre o toque una categoría, <b>2)</b> cambie el número, <b>3)</b> toque <b>Guardar cambios</b>.</p>
+<input id="psearch" type="search" placeholder="Escriba el nombre (ejemplo: Ahumada)">
+<div class="pcats" id="pcats"></div></div>
+<div id="lm"></div>
+<p id="pnone" hidden><b>No se encontró ningún producto con ese nombre.</b></p>
 <details class="box"><summary>➕ Agregar producto</summary><div class="f">
 <select id="ncat" aria-label="Categoría"></select>
 <input id="nname" placeholder="Nombre (ej: Brownie con helado)">
@@ -32,20 +37,33 @@
 <input id="csub" placeholder="Frase corta (opcional)">
 <button class="btn" id="addcat">Crear categoría</button></div></details>
 
-<div id="lm"></div></div>
+</div>
 
 <div id="t-promo" hidden>
-<div class="box f"><h2>Nueva promoción</h2>
-<input id="pt" placeholder="Título (ej: 2 pizzas + Coca 2L)"><input id="pd" placeholder="Descripción corta">
-<label>Descuento en % (opcional): se aplica solo en los precios del menú<input id="ppct" type="number" min="1" max="90" step="1" placeholder="Ej: 20"></label>
-<select id="pscope" aria-label="Aplica a"><option value="all">Aplica a: todo el menú</option><option value="category">Aplica a: una categoría</option><option value="products">Aplica a: productos elegidos</option></select>
+<div class="box f"><h2>Crear una promoción</h2>
+<p class="help">Siga los pasos de arriba hacia abajo. Al final toque el botón grande <b>Publicar promoción</b>. Los precios del menú se calculan solos.</p>
+<h3>1️⃣ ¿Cómo se llama la promoción?</h3>
+<input id="pt" placeholder="Ejemplo: Fin de semana con descuento">
+<input id="pd" placeholder="Explicación corta (opcional)">
+<h3>2️⃣ Foto de la promoción</h3>
+<p class="help">La foto es solo para mostrar a los clientes.</p>
+<input id="pi" type="file" accept="image/*">
+<h3>3️⃣ ¿Cuánto descuento? (en %)</h3>
+<p class="help">Ejemplo: escriba 20 para un 20% de descuento.</p>
+<input id="ppct" type="number" min="1" max="90" step="1" placeholder="Ejemplo: 20">
+<details><summary>¿Es un combo con precio fijo? (opcional)</summary>
+<input id="pp" type="number" step="0.5" placeholder="Precio del combo en Bs (en vez del %)" style="margin-top:8px"></details>
+<h3>4️⃣ ¿A qué productos se aplica?</h3>
+<select id="pscope" aria-label="Aplica a"><option value="all">A todo el menú</option><option value="category">A una categoría (ejemplo: todas las pizzas)</option><option value="products">Elegir uno por uno</option></select>
 <select id="pcat" hidden></select>
-<div id="pprods" class="box" hidden style="max-height:220px;overflow:auto"></div>
-<label><input type="checkbox" id="phalf" checked style="width:auto"> Aplicar también a las mitades de pizza</label>
-<input id="pp" type="number" step="0.5" placeholder="Precio en Bs (solo para combos, sin descuento %)">
-<label>Válida hasta (opcional)<input id="pe" type="date"></label>
-<label>Imagen de la promoción<input id="pi" type="file" accept="image/*"></label>
-<button class="btn" id="addp">Publicar promoción</button></div>
+<div id="pprods" class="box" hidden style="max-height:320px;overflow:auto"></div>
+<label id="phalfbox"><input type="checkbox" id="phalf" checked> También a las mitades de pizza</label>
+<h3>5️⃣ ¿Cuándo?</h3>
+<label>Empieza el día y la hora (déjelo vacío para que empiece ya)<input id="pstart" type="datetime-local"></label>
+<label>Termina el día y la hora (déjelo vacío si no tiene fin)<input id="pend" type="datetime-local"></label>
+<p class="help">Las horas son de Bolivia.</p>
+<div id="psum">…</div>
+<button class="btn big" id="addp">✅ Publicar promoción</button></div>
 <div class="box"><h2>Promociones</h2><div id="lp"></div></div></div>
 </div></section><div id="msg"></div>
 
@@ -56,8 +74,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const say=t=>{$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',2800)};
-let cats=[],prods=[],ordersOpen=true;
-const paintO=()=>{$('ostate').textContent=ordersOpen?'🟢 Recibiendo pedidos':'⛔ Pedidos pausados';$('otoggle').textContent=ordersOpen?'Pausar pedidos':'Reanudar pedidos'};
+let cats=[],prods=[];
 async function upload(file){
   const name=Date.now()+'-'+file.name.replace(/[^\w.-]/g,'_');
   const {error}=await db.storage.from('images').upload(name,file);
@@ -70,7 +87,23 @@ async function show(){
   $('login').hidden=!!session;$('app').hidden=!session;$('out').hidden=!session;
   if(session)loadAll();
 }
-$('pscope').onchange=()=>{$('pcat').hidden=$('pscope').value!=='category';$('pprods').hidden=$('pscope').value!=='products'};
+const iso=v=>v?v+':00-04:00':null;
+const fdt=v=>new Date(v).toLocaleString('es-BO',{timeZone:'America/La_Paz',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const pdesc=x=>{let s=x.discount_pct?`-${x.discount_pct}% en `+(x.scope==='all'?'todo el menú':x.scope==='category'?((cats.find(c=>c.slug===x.scope_category)||{}).name||'categoría'):((x.scope_items||[]).length||(x.scope_products||[]).length)+' opciones'):(x.price!=null?'Combo Bs '+x.price:'Solo informativa');
+  if(x.starts_at)s+=' · desde '+fdt(x.starts_at);if(x.expires_at)s+=' · hasta '+fdt(x.expires_at);else if(x.ends_at)s+=' · hasta '+x.ends_at;return s};
+const picked=()=>[...document.querySelectorAll('#pprods input:checked')].map(i=>i.value);
+function fillPicker(){
+  $('pprods').innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="btn sm sec" data-all="1">Marcar todo</button><button type="button" class="btn sm sec" data-all="0">Quitar todo</button></div>'+prods.map(x=>`<div class="pick"><b>${esc((x.category==='pizza'?'Pizza ':'')+x.name)}</b><span>${x.category==='pizza'?`<label><input type="checkbox" value="p${x.id}"> Entera</label>`+(x.allow_half?`<label><input type="checkbox" value="h${x.id}"> Mitad</label>`:''):`<label><input type="checkbox" value="p${x.id}"> Incluir</label>`}</span></div>`).join('')}
+function sumUp(){
+  const pct=+$('ppct').value,sc=$('pscope').value,sel=picked();
+  $('pcat').hidden=sc!=='category';$('pprods').hidden=sc!=='products';$('phalfbox').hidden=sc==='products';
+  let t;
+  if(pct){const who=sc==='all'?'todo el menú':sc==='category'?'la categoría '+(($('pcat').selectedOptions[0]||{}).textContent||''):(sel.length?sel.map(k=>{const x=prods.find(p=>p.id==k.slice(1));return x?(k[0]==='h'?'Mitad ':'')+(x.category==='pizza'?'Pizza ':'')+x.name:''}).join(', '):'(todavía no eligió productos)');
+    t=`Descuento de ${pct}% en ${who}${sc!=='products'&&!$('phalf').checked?' (sin las mitades)':''}.`}
+  else t=$('pp').value?`Combo a precio fijo de Bs ${$('pp').value}.`:'Promoción solo informativa (sin descuento).';
+  t+=' Empieza: '+($('pstart').value?fdt(iso($('pstart').value)):'ahora mismo')+'. Termina: '+($('pend').value?fdt(iso($('pend').value)):'sin fecha de fin')+'.';
+  $('psum').textContent='📋 Resumen: '+t}
+['input','change'].forEach(ev=>$('t-promo').addEventListener(ev,sumUp));
 $('eye').onclick=()=>{const p=$('pw'),v=p.type==='password';p.type=v?'text':'password';$('eye').textContent=v?'🙈':'👁️'};
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('go').onclick=async()=>{
@@ -82,50 +115,64 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');i
   ['t-prod','t-promo'].forEach(i=>$(i).hidden=i!==b.dataset.tab)};
 
 async function loadAll(){
-  const st=await db.from('settings').select('value').eq('key','orders_open').maybeSingle();ordersOpen=!st.data||st.data.value!=='false';paintO();
   const c=await db.from('categories').select('*').order('sort');
   if(c.error){$('lm').innerHTML='<div class="box">Falta ejecutar <b>agregar_categorias.sql</b> en Supabase.</div>';return}
   cats=c.data;
   const p=await db.from('products').select('*').order('sort').order('id');prods=p.data||[];
   $('ncat').innerHTML=$('pcat').innerHTML=cats.map(x=>`<option value="${esc(x.slug)}">${esc(x.name)}</option>`).join('');
-  $('pprods').innerHTML=prods.map(x=>`<label style="display:block"><input type="checkbox" style="width:auto" value="${x.id}"> ${esc(x.name)}</label>`).join('');
+  fillPicker();sumUp();
   renderProds();loadPromos();
 }
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let curCat='';
 function renderProds(){
+  $('pcats').innerHTML=[`<button type="button" data-cat="" class="${curCat?'':'on'}">Todas</button>`].concat(cats.map(c=>`<button type="button" data-cat="${esc(c.slug)}" class="${curCat===c.slug?'on':''}">${esc(c.name)}</button>`)).join('');
   $('lm').innerHTML=cats.map(c=>{
     const items=prods.filter(x=>x.category===c.slug);
-    return `<div class="chead"><h2>${esc(c.name)}</h2>${items.length?'':`<button class="btn sm" data-delcat="${esc(c.slug)}">Borrar categoría</button>`}</div>
-    <div class="box">${items.map(x=>`<div class="prow" data-id="${x.id}">
+    return `<div class="catblock" data-c="${esc(c.slug)}"><div class="chead"><h2>${esc(c.name)} (${items.length})</h2>${items.length?'':`<button class="btn sm" data-delcat="${esc(c.slug)}">Borrar categoría</button>`}</div>
+    <div class="box">${items.map(x=>`<div class="pcard" data-id="${x.id}" data-s="${esc(nz(x.name+' '+(x.ingredients||'')))}">
      <img src="${esc(x.image_url||'logo_cheesehouse.jpg')}" alt="">
-     <div><input class="nn" value="${esc(x.name)}" aria-label="Nombre">
-      <textarea class="ni" rows="2" aria-label="Ingredientes" placeholder="Ingredientes / descripción">${esc(x.ingredients)}</textarea>
-      ${x.allow_half?`<small>Mitad Bs:</small> <input type="number" step="0.5" class="nh" style="width:90px;padding:4px" placeholder="${x.price/2}" value="${x.half_price??''}">`:''}</div>
-     <input type="number" step="0.5" value="${x.price}" class="np" aria-label="Precio">
-     <label><input type="checkbox" style="width:auto" class="na" ${x.active?'checked':''}> Visible</label>
-     <span><input type="file" accept="image/*" class="nf" style="width:150px"> <button class="btn sm" data-save="${x.id}">Guardar</button> <button class="btn sm sec" data-delp="${x.id}">Borrar</button></span></div>`).join('')||'<p>Sin productos todavía.</p>'}</div>`}).join('');
+     <div class="pbody"><h3 class="pname">${esc(x.name)}</h3>
+      <label>Precio en Bs<input type="number" step="0.5" value="${x.price}" class="np"></label>
+      ${x.allow_half?`<label>Precio de la mitad en Bs <small>(vacío = la mitad del precio)</small><input type="number" step="0.5" class="nh" placeholder="${x.price/2}" value="${x.half_price??''}"></label>`:''}
+      <label class="chk"><input type="checkbox" class="na" ${x.active?'checked':''}> Mostrar en la web</label>
+      <details><summary>✏️ Cambiar nombre, ingredientes o foto</summary><div class="f">
+       <input class="nn" value="${esc(x.name)}" aria-label="Nombre">
+       <textarea class="ni" rows="3" aria-label="Ingredientes" placeholder="Ingredientes / descripción">${esc(x.ingredients)}</textarea>
+       <label>Nueva foto (opcional)<input type="file" accept="image/*" class="nf"></label>
+       <button class="btn sm sec" data-delp="${x.id}">🗑️ Borrar este producto</button></div></details>
+      <button class="btn big" data-save="${x.id}">💾 Guardar cambios</button></div></div>`).join('')||'<p>Sin productos todavía.</p>'}</div></div>`}).join('');
+  filterProds();
 }
+function filterProds(){
+  const q=nz($('psearch').value.trim());let any=false;
+  document.querySelectorAll('#lm .pcard').forEach(p=>{p.hidden=!((!curCat||p.closest('.catblock').dataset.c===curCat)&&(!q||p.dataset.s.includes(q)))});
+  document.querySelectorAll('#lm .catblock').forEach(b=>{const s=(!curCat||b.dataset.c===curCat)&&(!q||!!b.querySelector('.pcard:not([hidden])'));b.hidden=!s;if(s)any=true});
+  $('pnone').hidden=any;
+}
+$('psearch').addEventListener('input',filterProds);
 async function loadPromos(){
   const {data}=await db.from('promotions').select('*').order('created_at',{ascending:false});
   $('lp').innerHTML=(data||[]).map(x=>`<div class="prow" style="grid-template-columns:56px 1fr auto auto">
-   <img src="${esc(x.image_url)}" alt=""><div><b>${esc(x.title)}</b><br><small>${x.discount_pct?`-${x.discount_pct}% · ${x.scope==='all'?'todo el menú':x.scope==='category'?esc((cats.find(c=>c.slug===x.scope_category)||{}).name||'categoría'):(x.scope_products||[]).length+' productos'}`:(x.price!=null?'Bs '+x.price:'')} ${x.discount_pct&&x.include_halves===false?'· sin mitades':''} ${x.ends_at?'· hasta '+x.ends_at:''}</small></div>
+   <img src="${esc(x.image_url)}" alt=""><div><b>${esc(x.title)}</b><br><small>${esc(pdesc(x))}</small></div>
    <label><input type="checkbox" style="width:auto" ${x.active?'checked':''} data-pa="${x.id}"> Activa</label>
    <button class="btn sm" data-pdel="${x.id}">Borrar</button></div>`).join('')||'<p>Sin promociones.</p>';
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.type==='button'&&b.id==='eye')return;
   try{
-    if(b.id==='otoggle'){
-      const v=!ordersOpen,{error}=await db.from('settings').upsert({key:'orders_open',value:String(v)});
-      if(error)throw new Error('Falta ejecutar agregar_estado.sql en Supabase');
-      ordersOpen=v;paintO();say(v?'✔ Pedidos reanudados':'Pedidos pausados')}
+    if(b.dataset.cat!==undefined){curCat=b.dataset.cat;document.querySelectorAll('#pcats button').forEach(x=>x.classList.toggle('on',x===b));filterProds();return}
+    if(b.dataset.all!==undefined){document.querySelectorAll('#pprods input').forEach(i=>i.checked=b.dataset.all==='1');sumUp();return}
     if(b.id==='addp'){
-      if(!$('pt').value||!$('pi').files[0])return say('Falta título o imagen');
-      const pct=+$('ppct').value,sc=$('pscope').value,sel=[...document.querySelectorAll('#pprods input:checked')].map(i=>+i.value);
+      if(!$('pt').value.trim()||!$('pi').files[0])return say('Falta el nombre (paso 1) o la foto (paso 2)');
+      const pct=+$('ppct').value,sc=$('pscope').value,sel=picked();
       if($('ppct').value&&(pct<1||pct>90))return say('El descuento debe estar entre 1 y 90');
-      if(pct&&sc==='products'&&!sel.length)return say('Elige al menos un producto');
+      if(pct&&sc==='products'&&!sel.length)return say('Marque al menos un producto en el paso 4');
+      if($('pstart').value&&$('pend').value&&$('pend').value<=$('pstart').value)return say('El fin debe ser después del inicio');
       b.disabled=true;const url=await upload($('pi').files[0]);
-      const {error}=await db.from('promotions').insert({title:$('pt').value,description:$('pd').value,price:pct?null:($('pp').value||null),ends_at:$('pe').value||null,image_url:url,discount_pct:pct||null,scope:pct?sc:null,scope_category:pct&&sc==='category'?$('pcat').value:null,scope_products:pct&&sc==='products'?sel:[],include_halves:$('phalf').checked});
-      if(error)throw error;['pt','pd','pp','pe','pi','ppct'].forEach(i=>$(i).value='');b.disabled=false;say('✔ Promoción publicada');loadPromos()}
+      const {error}=await db.from('promotions').insert({title:$('pt').value.trim(),description:$('pd').value.trim(),price:pct?null:($('pp').value||null),image_url:url,discount_pct:pct||null,scope:pct?sc:null,scope_category:pct&&sc==='category'?$('pcat').value:null,scope_items:pct&&sc==='products'?sel:[],include_halves:$('phalf').checked,starts_at:iso($('pstart').value),expires_at:iso($('pend').value)});
+      b.disabled=false;if(error)throw error;
+      ['pt','pd','pp','pi','ppct','pstart','pend'].forEach(i=>$(i).value='');document.querySelectorAll('#pprods input').forEach(i=>i.checked=false);sumUp();say('✔ Promoción publicada');loadPromos()}
     if(b.dataset.pdel&&confirm('¿Borrar esta promoción?')){await db.from('promotions').delete().eq('id',b.dataset.pdel);loadPromos()}
     if(b.id==='addcat'){
       const n=$('cname').value.trim();if(!n)return say('Escribe el nombre de la categoría');
@@ -144,11 +191,11 @@ document.addEventListener('click',async e=>{
     if(b.dataset.delp&&confirm('¿Borrar este producto? No se puede deshacer.')){
       const {error}=await db.from('products').delete().eq('id',b.dataset.delp);if(error)throw error;say('Producto borrado');loadAll()}
     if(b.dataset.save){
-      const r=b.closest('.prow'),upd={name:r.querySelector('.nn').value.trim(),ingredients:r.querySelector('.ni').value.trim(),price:+r.querySelector('.np').value,active:r.querySelector('.na').checked};
+      const r=b.closest('.pcard'),upd={name:r.querySelector('.nn').value.trim(),ingredients:r.querySelector('.ni').value.trim(),price:+r.querySelector('.np').value,active:r.querySelector('.na').checked};
       const h=r.querySelector('.nh');if(h)upd.half_price=h.value===''?null:+h.value;
       const f=r.querySelector('.nf').files[0];if(f)upd.image_url=await upload(f);
       const {error}=await db.from('products').update(upd).eq('id',b.dataset.save);
-      if(error)throw error;say('✔ Guardado');if(f)loadAll()}
+      if(error)throw error;say('✔ Guardado: '+upd.name);r.querySelector('.pname').textContent=upd.name;if(f)loadAll()}
   }catch(err){say('Error: '+(err.message||err));b.disabled=false}
 });
 document.addEventListener('change',async e=>{
