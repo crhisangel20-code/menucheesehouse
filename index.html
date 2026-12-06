@@ -13,7 +13,7 @@
 <img class="herologo" id="herologo" draggable="false" src="logo_cheesehouse.jpg" alt="Cheese House"><br>
 <h1>Pizzería<br>Cheese House</h1>
 <p class="tagline">Pizza crocante cargada de queso, donde la innovación tecnológica se encuentra en cada bocado.</p><a class="btn" href="#cats">Ver Menú</a></div></div>
-<section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Aprovecha, por tiempo limitado. Desliza para ver más →</p><div class="grid" id="g-promos"></div></section>
+<section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Aprovecha, por tiempo limitado. Desliza para ver más →</p><div class="pwrap"><div class="grid" id="g-promos"></div><figure id="rest"><img id="restimg" alt="Cheese House" loading="lazy"><figcaption id="restcap"></figcaption></figure></div></section>
 <div id="bar"><input id="srch" type="search" placeholder="🔍 Buscar pizza o bebida…" aria-label="Buscar"><nav id="chips"></nav></div>
 <div id="cats"></div>
 <section id="contacto"><h2>Contáctanos</h2><p class="sub">Horarios, redes y ubicación</p>
@@ -95,6 +95,7 @@ async function load(){
   }
   $('cats').innerHTML=out;$('chips').innerHTML=(promos.length?'<a href="#promos">🔥 Promos</a>':'')+chips.join('');
   $('promos').hidden=!promos.length;
+  const ph=INFO.PHOTOS||[];if(ph.length){$('restimg').src=ph[0];$('restcap').textContent='📍 Visítanos · '+INFO.ADDRESS;let k=0;if(ph.length>1)setInterval(()=>{k=(k+1)%ph.length;$('restimg').src=ph[k]},4000)}else $('rest').hidden=true;
   if(promos.length){const p0=promos[0];$('ribbon').hidden=false;
     $('ribbon').textContent=promos.length>1?`🔥 ${promos.length} promociones activas · ¡Míralas aquí!`:`🔥 ${p0.title} · ¡Míralo aquí!`;
     let seen=false;try{seen=sessionStorage.getItem('popseen')}catch(e){}
