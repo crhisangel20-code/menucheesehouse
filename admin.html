@@ -41,24 +41,33 @@
 
 <div id="t-promo" hidden>
 <div class="box f"><h2>Crear una promoción</h2>
-<p class="help">Siga los pasos de arriba hacia abajo. Al final toque el botón grande <b>Publicar promoción</b>. Los precios del menú se calculan solos.</p>
-<h3>1️⃣ ¿Cómo se llama la promoción?</h3>
-<input id="pt" placeholder="Ejemplo: Fin de semana con descuento">
-<input id="pd" placeholder="Explicación corta (opcional)">
+<p class="help">Siga los pasos de arriba hacia abajo. Al final toque el botón grande <b>Publicar promoción</b>.</p>
+<h3>1️⃣ ¿Cómo se llama y qué incluye?</h3>
+<input id="pt" placeholder="Título (ejemplo: Gift Card de Navidad Bs 150)">
+<textarea id="pd" rows="3" placeholder="Qué incluye (ejemplo: 1 pizza Clásica + 1 vino + 1 postre)"></textarea>
 <h3>2️⃣ Foto de la promoción</h3>
 <p class="help">La foto es solo para mostrar a los clientes.</p>
 <input id="pi" type="file" accept="image/*">
-<h3>3️⃣ ¿Cuánto descuento? (en %)</h3>
-<p class="help">Ejemplo: escriba 20 para un 20% de descuento.</p>
+<h3>3️⃣ ¿Qué tipo de promoción es?</h3>
+<label class="opt"><input type="radio" name="ptype" value="pct" checked> 💸 Descuento en % (ejemplo: 20% menos en pizzas)</label>
+<label class="opt"><input type="radio" name="ptype" value="combo"> 🎁 Combo o vale con precio fijo (ejemplo: Gift Card de Bs 150)</label>
+<label class="opt"><input type="radio" name="ptype" value="info"> 📢 Solo un aviso, sin precio</label>
+<div id="s-pct" class="f">
+<h3>¿Cuánto descuento? (en %)</h3>
+<p class="help">Ejemplo: escriba 20 para un 20% de descuento. Los precios del menú se calculan solos.</p>
 <input id="ppct" type="number" min="1" max="90" step="1" placeholder="Ejemplo: 20">
-<details><summary>¿Es un combo con precio fijo? (opcional)</summary>
-<input id="pp" type="number" step="0.5" placeholder="Precio del combo en Bs (en vez del %)" style="margin-top:8px"></details>
-<h3>4️⃣ ¿A qué productos se aplica?</h3>
+<h3>¿A qué productos se aplica?</h3>
 <select id="pscope" aria-label="Aplica a"><option value="all">A todo el menú</option><option value="category">A una categoría (ejemplo: todas las pizzas)</option><option value="products">Elegir uno por uno</option></select>
 <select id="pcat" hidden></select>
 <div id="pprods" class="box" hidden style="max-height:320px;overflow:auto"></div>
 <label id="phalfbox"><input type="checkbox" id="phalf" checked> También a las mitades de pizza</label>
-<h3>5️⃣ ¿Cuándo?</h3>
+</div>
+<div id="s-combo" class="f" hidden>
+<h3>¿Cuánto cuesta el combo o vale?</h3>
+<p class="help">Los clientes podrán agregarlo a su pedido con el botón <b>Agregar</b>, y le llegará por WhatsApp con este precio.</p>
+<input id="pp" type="number" step="0.5" placeholder="Precio total en Bs (ejemplo: 150)">
+</div>
+<h3>4️⃣ ¿Cuándo?</h3>
 <label>Empieza el día y la hora (déjelo vacío para que empiece ya)<input id="pstart" type="datetime-local"></label>
 <label>Termina el día y la hora (déjelo vacío si no tiene fin)<input id="pend" type="datetime-local"></label>
 <p class="help">Las horas son de Bolivia.</p>
@@ -91,16 +100,26 @@ const iso=v=>v?v+':00-04:00':null;
 const fdt=v=>new Date(v).toLocaleString('es-BO',{timeZone:'America/La_Paz',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const pdesc=x=>{let s=x.discount_pct?`-${x.discount_pct}% en `+(x.scope==='all'?'todo el menú':x.scope==='category'?((cats.find(c=>c.slug===x.scope_category)||{}).name||'categoría'):((x.scope_items||[]).length||(x.scope_products||[]).length)+' opciones'):(x.price!=null?'Combo Bs '+x.price:'Solo informativa');
   if(x.starts_at)s+=' · desde '+fdt(x.starts_at);if(x.expires_at)s+=' · hasta '+fdt(x.expires_at);else if(x.ends_at)s+=' · hasta '+x.ends_at;return s};
+const pstat=x=>{const n=Date.now(),t=new Date().toISOString().slice(0,10);
+  if(!x.active)return '⏸️ Desactivada: no se ve en la web';
+  if(x.starts_at&&new Date(x.starts_at)>n)return '⏳ Todavía no empieza: se mostrará el '+fdt(x.starts_at);
+  if((x.expires_at&&new Date(x.expires_at)<n)||(!x.expires_at&&x.ends_at&&x.ends_at<t))return '⌛ Ya terminó: no se ve en la web';
+  return '🟢 Se está mostrando en la web'};
 const picked=()=>[...document.querySelectorAll('#pprods input:checked')].map(i=>i.value);
 function fillPicker(){
   $('pprods').innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="btn sm sec" data-all="1">Marcar todo</button><button type="button" class="btn sm sec" data-all="0">Quitar todo</button></div>'+prods.map(x=>`<div class="pick"><b>${esc((x.category==='pizza'?'Pizza ':'')+x.name)}</b><span>${x.category==='pizza'?`<label><input type="checkbox" value="p${x.id}"> Entera</label>`+(x.allow_half?`<label><input type="checkbox" value="h${x.id}"> Mitad</label>`:''):`<label><input type="checkbox" value="p${x.id}"> Incluir</label>`}</span></div>`).join('')}
 function sumUp(){
+  const type=document.querySelector('input[name=ptype]:checked').value;
+  $('s-pct').hidden=type!=='pct';$('s-combo').hidden=type!=='combo';
   const pct=+$('ppct').value,sc=$('pscope').value,sel=picked();
   $('pcat').hidden=sc!=='category';$('pprods').hidden=sc!=='products';$('phalfbox').hidden=sc==='products';
   let t;
-  if(pct){const who=sc==='all'?'todo el menú':sc==='category'?'la categoría '+(($('pcat').selectedOptions[0]||{}).textContent||''):(sel.length?sel.map(k=>{const x=prods.find(p=>p.id==k.slice(1));return x?(k[0]==='h'?'Mitad ':'')+(x.category==='pizza'?'Pizza ':'')+x.name:''}).join(', '):'(todavía no eligió productos)');
-    t=`Descuento de ${pct}% en ${who}${sc!=='products'&&!$('phalf').checked?' (sin las mitades)':''}.`}
-  else t=$('pp').value?`Combo a precio fijo de Bs ${$('pp').value}.`:'Promoción solo informativa (sin descuento).';
+  if(type==='pct'){
+    if(!pct)t='Escriba el porcentaje de descuento.';
+    else{const who=sc==='all'?'todo el menú':sc==='category'?'la categoría '+(($('pcat').selectedOptions[0]||{}).textContent||''):(sel.length?sel.map(k=>{const x=prods.find(p=>p.id==k.slice(1));return x?(k[0]==='h'?'Mitad ':'')+(x.category==='pizza'?'Pizza ':'')+x.name:''}).join(', '):'(todavía no eligió productos)');
+      t=`Descuento de ${pct}% en ${who}${sc!=='products'&&!$('phalf').checked?' (sin las mitades)':''}.`}}
+  else if(type==='combo')t=$('pp').value?`"${$('pt').value||'Sin nombre'}" a precio fijo de Bs ${$('pp').value}. Los clientes lo agregan con el botón Agregar.`:'Escriba el precio del combo.';
+  else t='Aviso informativo, sin precio ni botón de pedir.';
   t+=' Empieza: '+($('pstart').value?fdt(iso($('pstart').value)):'ahora mismo')+'. Termina: '+($('pend').value?fdt(iso($('pend').value)):'sin fecha de fin')+'.';
   $('psum').textContent='📋 Resumen: '+t}
 ['input','change'].forEach(ev=>$('t-promo').addEventListener(ev,sumUp));
@@ -154,7 +173,7 @@ $('psearch').addEventListener('input',filterProds);
 async function loadPromos(){
   const {data}=await db.from('promotions').select('*').order('created_at',{ascending:false});
   $('lp').innerHTML=(data||[]).map(x=>`<div class="prow" style="grid-template-columns:56px 1fr auto auto">
-   <img src="${esc(x.image_url)}" alt=""><div><b>${esc(x.title)}</b><br><small>${esc(pdesc(x))}</small></div>
+   <img src="${esc(x.image_url)}" alt=""><div><b>${esc(x.title)}</b><br><small>${esc(pdesc(x))}</small><br><b>${esc(pstat(x))}</b></div>
    <label><input type="checkbox" style="width:auto" ${x.active?'checked':''} data-pa="${x.id}"> Activa</label>
    <button class="btn sm" data-pdel="${x.id}">Borrar</button></div>`).join('')||'<p>Sin promociones.</p>';
 }
@@ -164,15 +183,17 @@ document.addEventListener('click',async e=>{
     if(b.dataset.cat!==undefined){curCat=b.dataset.cat;document.querySelectorAll('#pcats button').forEach(x=>x.classList.toggle('on',x===b));filterProds();return}
     if(b.dataset.all!==undefined){document.querySelectorAll('#pprods input').forEach(i=>i.checked=b.dataset.all==='1');sumUp();return}
     if(b.id==='addp'){
+      const type=document.querySelector('input[name=ptype]:checked').value;
       if(!$('pt').value.trim()||!$('pi').files[0])return say('Falta el nombre (paso 1) o la foto (paso 2)');
-      const pct=+$('ppct').value,sc=$('pscope').value,sel=picked();
-      if($('ppct').value&&(pct<1||pct>90))return say('El descuento debe estar entre 1 y 90');
-      if(pct&&sc==='products'&&!sel.length)return say('Marque al menos un producto en el paso 4');
+      const pct=type==='pct'?+$('ppct').value:0,sc=$('pscope').value,sel=picked();
+      if(type==='pct'&&(!pct||pct<1||pct>90))return say('Escriba un descuento entre 1 y 90');
+      if(type==='pct'&&sc==='products'&&!sel.length)return say('Marque al menos un producto');
+      if(type==='combo'&&!(+$('pp').value>0))return say('Escriba el precio del combo');
       if($('pstart').value&&$('pend').value&&$('pend').value<=$('pstart').value)return say('El fin debe ser después del inicio');
       b.disabled=true;const url=await upload($('pi').files[0]);
-      const {error}=await db.from('promotions').insert({title:$('pt').value.trim(),description:$('pd').value.trim(),price:pct?null:($('pp').value||null),image_url:url,discount_pct:pct||null,scope:pct?sc:null,scope_category:pct&&sc==='category'?$('pcat').value:null,scope_items:pct&&sc==='products'?sel:[],include_halves:$('phalf').checked,starts_at:iso($('pstart').value),expires_at:iso($('pend').value)});
+      const {error}=await db.from('promotions').insert({title:$('pt').value.trim(),description:$('pd').value.trim(),price:type==='combo'?+$('pp').value:null,image_url:url,discount_pct:pct||null,scope:pct?sc:null,scope_category:pct&&sc==='category'?$('pcat').value:null,scope_items:pct&&sc==='products'?sel:[],include_halves:$('phalf').checked,starts_at:iso($('pstart').value),expires_at:iso($('pend').value)});
       b.disabled=false;if(error)throw error;
-      ['pt','pd','pp','pi','ppct','pstart','pend'].forEach(i=>$(i).value='');document.querySelectorAll('#pprods input').forEach(i=>i.checked=false);sumUp();say('✔ Promoción publicada');loadPromos()}
+      ['pt','pd','pp','pi','ppct','pstart','pend'].forEach(i=>$(i).value='');document.querySelector('input[name=ptype][value=pct]').checked=true;document.querySelectorAll('#pprods input').forEach(i=>i.checked=false);sumUp();say('✔ Promoción publicada');loadPromos()}
     if(b.dataset.pdel&&confirm('¿Borrar esta promoción?')){await db.from('promotions').delete().eq('id',b.dataset.pdel);loadPromos()}
     if(b.id==='addcat'){
       const n=$('cname').value.trim();if(!n)return say('Escribe el nombre de la categoría');
