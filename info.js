@@ -3,6 +3,7 @@ window.INFO = {
   TZ: "America/La_Paz",
   OPEN: "17:00", CLOSE: "23:00",
   OPEN_LABEL: "5:00 p.m.", CLOSE_LABEL: "11:00 p.m.",
+  PHOTOS: ["restaurante_fachada.png"],
   ADDRESS: "Av. Paraguá, entre 2do y 3er anillo, Santa Cruz de la Sierra",
   HOURS_TEXT: "Todos los días de 5:00 p.m. a 11:00 p.m.",
   LINKS: {
