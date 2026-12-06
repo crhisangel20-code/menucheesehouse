@@ -135,3 +135,30 @@ section>p.sub{font-size:1.05rem}
  .price{font-size:1.4rem}
  .card img{width:112px}
 }
+
+/* ===== formulario de promociones (pasos) ===== */
+.help{margin:0;color:var(--mut)}
+.f h3{margin:14px 0 0}
+.btn.big{width:100%;padding:16px;font-size:1.2rem}
+#psum{border:2px dashed var(--ink);border-radius:12px;padding:12px;font-weight:600}
+input[type=checkbox]{width:auto}
+#pprods input[type=checkbox],#phalfbox input{width:24px;height:24px;vertical-align:middle;margin-right:6px}
+.pick{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #8883}
+.pick label{margin-left:14px;white-space:nowrap}
+
+/* ===== lista de productos del admin (letra grande) ===== */
+#psearch{font-size:1.25rem;padding:14px 20px;border-radius:99px}
+.pcats{display:flex;gap:8px;flex-wrap:wrap}
+.pcats button{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:9px 20px;font:700 1.05rem 'DM Sans',sans-serif;cursor:pointer}
+.pcats button.on{background:var(--btn);color:var(--btntxt)}
+.pcard{display:flex;gap:14px;padding:18px 0;border-bottom:2px solid #8884}
+.pcard:last-child{border-bottom:0}
+.pcard img{width:96px;height:96px;object-fit:contain;background:#8881;border-radius:12px;flex:none}
+.pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.pname{font-size:1.45rem;margin:0}
+.pbody label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.pbody .np,.pbody .nh{font-size:1.5rem;font-weight:700;padding:12px}
+.pbody .chk{flex-direction:row;align-items:center;gap:10px}
+.pbody .chk input{width:26px;height:26px}
+.pbody summary{cursor:pointer;font-weight:700;padding:6px 0}
+@media(max-width:520px){.pcard{flex-direction:column}.pcard img{width:100%;height:150px}}
