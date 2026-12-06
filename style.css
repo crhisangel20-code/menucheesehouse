@@ -111,3 +111,27 @@ html{scroll-padding-top:170px}
 .sz{display:flex;gap:6px;flex-wrap:wrap}
 .sz button{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:3px 12px;font:600 .85rem 'DM Sans',sans-serif;cursor:pointer}
 .sz button.on{background:var(--btn);color:var(--btntxt)}
+
+/* ===== letra grande y contraste (lectura fácil) ===== */
+html{font-size:112.5%}
+:root{--mut:#3a3a3a}
+@media(prefers-color-scheme:dark){:root{--mut:#dcdcdc}}
+.herologo{touch-action:manipulation;transition:transform 3s linear}
+.herologo.hold{transform:scale(1.1)}
+.card small{font-size:1rem;line-height:1.4;color:var(--mut)}
+.card h3{font-size:1.3rem}
+.price{font-size:1.6rem}
+.old{font-size:1rem}
+.btn{font-size:1rem}
+.btn.sm{padding:11px 22px;font-size:1rem}
+.sz button{font-size:1rem;padding:6px 16px}
+#chips a{font-size:1rem;padding:8px 18px}
+header a{font-size:1.05rem}
+section>p.sub{font-size:1.05rem}
+.hero .tagline{font-size:1.5rem}
+@media(max-width:640px){
+ .card small{font-size:1rem;display:block;overflow:visible;-webkit-line-clamp:unset}
+ .card h3{font-size:1.2rem}
+ .price{font-size:1.4rem}
+ .card img{width:112px}
+}
