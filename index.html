@@ -7,13 +7,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,800&family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
+<a id="ribbon" href="#promos" hidden></a>
 <header><img src="logo_cheesehouse.jpg" alt="Logo"><b>CHEESE HOUSE</b><a href="#cats">Menú</a><a href="#contacto">Contacto</a></header>
 <div class="hero" style="--hero:url(hero-banner.jpg)"><div>
 <img class="herologo" id="herologo" draggable="false" src="logo_cheesehouse.jpg" alt="Cheese House"><br>
 <h1>Pizzería<br>Cheese House</h1>
 <p class="tagline">Pizza crocante cargada de queso, donde la innovación tecnológica se encuentra en cada bocado.</p><a class="btn" href="#cats">Ver Menú</a></div></div>
+<section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Aprovecha, por tiempo limitado. Desliza para ver más →</p><div class="grid" id="g-promos"></div></section>
 <div id="bar"><input id="srch" type="search" placeholder="🔍 Buscar pizza o bebida…" aria-label="Buscar"><nav id="chips"></nav></div>
-<section id="promos" hidden><h2>🔥 Promociones</h2><p class="sub">Por tiempo limitado</p><div class="grid" id="g-promos"></div></section>
 <div id="cats"></div>
 <section id="contacto"><h2>Contáctanos</h2><p class="sub">Horarios, redes y ubicación</p>
 <div class="box" id="info" style="max-width:480px;margin-bottom:18px"></div>
@@ -29,6 +30,7 @@
 <small>Al enviar se abrirá WhatsApp con tu pedido ya armado. Confírmalo allí y te responderemos.</small>
 <button class="btn" id="send">Enviar pedido por WhatsApp</button></aside>
 <div id="msg"></div>
+<div id="pop" hidden><div class="popbox"><button id="popx" aria-label="Cerrar">✕</button><img id="popimg" alt=""><h3 id="popt"></h3><p id="popd"></p><button class="btn" id="popgo">Ver promoción</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -91,8 +93,13 @@ async function load(){
     const html=groups.map(g=>{g.id='g'+gi++;g.extra=c.contain_img?'drink':'';g.vars.sort((a,b)=>(a.vol||0)-(b.vol||0));G[g.id]=g;return gcard(g)}).join('');
     if(html){chips.push(`<a href="#c-${esc(c.slug)}">${esc(c.name)}</a>`);out+=sec(c.name,c.subtitle||'',html,'c-'+c.slug)}
   }
-  $('cats').innerHTML=out;$('chips').innerHTML=chips.join('');
+  $('cats').innerHTML=out;$('chips').innerHTML=(promos.length?'<a href="#promos">🔥 Promos</a>':'')+chips.join('');
   $('promos').hidden=!promos.length;
+  if(promos.length){const p0=promos[0];$('ribbon').hidden=false;
+    $('ribbon').textContent=promos.length>1?`🔥 ${promos.length} promociones activas · ¡Míralas aquí!`:`🔥 ${p0.title} · ¡Míralo aquí!`;
+    let seen=false;try{seen=sessionStorage.getItem('popseen')}catch(e){}
+    if(!seen){$('popimg').src=p0.image_url;$('popt').textContent=p0.title;$('popd').textContent=(p0.description||'')+(p0.price!=null?' · Bs '+fmt(p0.price):'');
+      setTimeout(()=>{$('pop').hidden=false;try{sessionStorage.setItem('popseen','1')}catch(e){}},1200)}}
   $('g-promos').innerHTML=promos.map(x=>+x.discount_pct>0?card('o'+x.id,x.title,(x.description?x.description+' · ':'')+fmt(x.discount_pct)+'% de descuento ya aplicado en los precios del menú'+(x.include_halves===false?' (no incluye mitades)':'')+endTxt(x),null,x.image_url,'promo info'):card('o'+x.id,x.title,x.description+endTxt(x),x.price,x.image_url,'promo')).join('');
 }
 function render(){
@@ -140,5 +147,8 @@ const move=e=>{const p=pt(e);if(Math.abs(p.clientX-x0)>25||Math.abs(p.clientY-y0
 $('srch').addEventListener('input',()=>{const q=nz($('srch').value.trim());
   document.querySelectorAll('#cats .card').forEach(c=>c.hidden=!!q&&!nz(c.textContent).includes(q));
   document.querySelectorAll('#cats section').forEach(s=>s.hidden=!s.querySelector('.card:not([hidden])'))});
+const closePop=()=>$('pop').hidden=true;
+$('popx').onclick=closePop;$('pop').addEventListener('click',e=>{if(e.target===$('pop'))closePop()});
+$('popgo').onclick=()=>{closePop();$('promos').scrollIntoView({behavior:'smooth'})};
 render();load();
 </script></body></html>
