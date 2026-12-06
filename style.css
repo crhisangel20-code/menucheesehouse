@@ -162,3 +162,22 @@ input[type=checkbox]{width:auto}
 .pbody .chk input{width:26px;height:26px}
 .pbody summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media(max-width:520px){.pcard{flex-direction:column}.pcard img{width:100%;height:150px}}
+
+/* ===== promociones destacadas ===== */
+#promos{max-width:none;background:var(--ink);color:var(--bg);padding:32px 4% 36px}
+#promos>h2{font-size:2.2rem}
+#promos .sub{color:inherit;opacity:.85}
+#g-promos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:6px 4px 14px}
+#g-promos .card{flex:0 0 min(88%,380px);scroll-snap-align:start;color:var(--ink);box-shadow:0 6px 24px #0008}
+#g-promos .card img{aspect-ratio:4/3;object-fit:cover}
+
+/* ===== aviso de promos y tipo de promoción ===== */
+#ribbon{display:block;background:#f6b72c;color:#111;text-align:center;font-weight:800;font-size:1.05rem;padding:10px 12px;text-decoration:none}
+#pop{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:16px}
+.popbox{position:relative;background:var(--card);color:var(--ink);border-radius:20px;max-width:420px;width:100%;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center;max-height:92vh;overflow:auto}
+.popbox img{width:100%;border-radius:14px;max-height:260px;object-fit:cover}
+.popbox h3{font-size:1.5rem}
+.popbox p{margin:0;color:var(--mut)}
+#popx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#111;color:#fff;font-size:1.1rem;cursor:pointer}
+.opt{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--ink);border-radius:12px;font-weight:600}
+.opt input{width:24px;height:24px}
