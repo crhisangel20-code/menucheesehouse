@@ -101,7 +101,7 @@ async function load(){
     let seen=false;try{seen=sessionStorage.getItem('popseen')}catch(e){}
     if(!seen){$('popimg').src=p0.image_url;$('popt').textContent=p0.title;$('popd').textContent=(p0.description||'')+(p0.price!=null?' · Bs '+fmt(p0.price):'');
       setTimeout(()=>{$('pop').hidden=false;try{sessionStorage.setItem('popseen','1')}catch(e){}},1200)}}
-  $('g-promos').innerHTML=promos.map(x=>+x.discount_pct>0?card('o'+x.id,x.title,(x.description?x.description+' · ':'')+fmt(x.discount_pct)+'% de descuento ya aplicado en los precios del menú'+(x.include_halves===false?' (no incluye mitades)':'')+endTxt(x),null,x.image_url,'promo info'):card('o'+x.id,x.title,x.description+endTxt(x),x.price,x.image_url,'promo')).join('');
+  $('g-promos').innerHTML=promos.map(x=>+x.discount_pct>0?card('o'+x.id,x.title,(x.description?x.description+' · ':'')+fmt(x.discount_pct)+'% de descuento ya aplicado en los precios del menú'+(x.include_halves===false?' (no incluye mitades)':'')+endTxt(x),null,x.image_url,'promo info'):card('o'+x.id,x.title,(x.description+endTxt(x)).replace(/^\s*·\s*/,''),x.price,x.image_url,'promo')).join('');
 }
 function render(){
   const ks=Object.keys(cart);let t=0,c=0;
